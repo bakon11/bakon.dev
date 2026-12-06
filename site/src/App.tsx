@@ -1,0 +1,245 @@
+import { For, createSignal } from "solid-js";
+import { POOL, fmt } from "./data/pool";
+import { Constellation } from "./components/Constellation";
+
+const NAV = [
+    { href: "#pool", label: "Pool" },
+    { href: "#gerolamo", label: "Gerolamo" },
+];
+
+const STATS = [
+    { k: "Live stake", v: `${fmt(POOL.liveStakeAda)} ADA`, s: "go snapshot" },
+    { k: "Active stake", v: `${fmt(POOL.activeStakeAda)} ADA`, s: "leader snapshot" },
+    { k: "Pledge", v: `${fmt(POOL.pledgeAda)} ADA`, s: "operator owned" },
+    { k: "Margin", v: `${POOL.marginPct}%`, s: "fixed cost " + POOL.costAda + " ADA" },
+];
+
+const WHY = [
+    {
+        icon: "◈",
+        t: "An independent block producer",
+        d: "BKN is moving its block production to Gerolamo — a Cardano node written from scratch in TypeScript by Harmonic Labs. Same consensus rules, a different implementation.",
+    },
+    {
+        icon: "◎",
+        t: "Low, honest fees",
+        d: "2% margin, 170 ADA fixed cost, 11,000 ADA pledge owned by the operators. No hidden extras, no custody of your keys.",
+    },
+    {
+        icon: "△",
+        t: "Node diversity is security",
+        d: "Cardano is healthier when its block producers are not all the same binary. Every block BKN forges on Gerolamo is one more independent implementation at the tip.",
+    },
+    {
+        icon: "∞",
+        t: "Open source, end to end",
+        d: "Gerolamo is public: Ouroboros mini-protocols, full Byron→Conway validation, Mithril bootstrap, block/UTxO HTTP API. Read it, run it, review it.",
+    },
+];
+
+const STEPS = [
+    { n: "01", t: "Open your wallet", d: "Lace, Eternl, Typhon, Daedalus — any wallet that supports stake pools." },
+    { n: "02", t: "Search for BKN", d: "Find the ticker BKN (BAKON). Check the pool id starts with ccd49f72 before you delegate." },
+    { n: "03", t: "Delegate", d: "Pick the pool and sign. Your ADA never leaves your wallet; only the delegation certificate moves." },
+];
+
+export function App() {
+    const [copied, setCopied] = createSignal(false);
+    const copyId = async () => {
+        try {
+            await navigator.clipboard.writeText(POOL.id);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1600);
+        } catch {
+            /* clipboard unavailable: the id is selectable in the table */
+        }
+    };
+    const spotlight = (e: MouseEvent) => {
+        const el = e.currentTarget as HTMLElement;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        el.style.setProperty("--my", `${e.clientY - r.top}px`);
+    };
+
+    return (
+        <div class="page">
+            <header class="nav">
+                <a class="brand" href="#top">
+                    <img src="/logo.png" alt="" width="34" height="34" />
+                    <span>BAKON</span>
+                    <em>BKN</em>
+                </a>
+                <nav>
+                    <For each={NAV}>{(n) => <a href={n.href}>{n.label}</a>}</For>
+                </nav>
+                <a class="btn btn-sm" href="#delegate">Delegate</a>
+            </header>
+
+            <main id="top">
+                <section class="hero">
+                    <Constellation />
+                    <div class="hero-copy">
+                        <div class="badge"><i /> Stake pool · Cardano mainnet · BKN</div>
+                        <h1>
+                            Secure Cardano.
+                            <br />
+                            <span class="grad">Produced by Gerolamo.</span>
+                        </h1>
+                        <p class="lede">
+                            BAKON is a Cardano stake pool whose block producer is migrating to{" "}
+                            <strong>Gerolamo</strong> — Harmonic Labs' independent TypeScript node. Same chain,
+                            a second implementation, one more line of defence for the network.
+                        </p>
+                        <div class="cta">
+                            <a class="btn" href="#delegate">Delegate to BKN</a>
+                            <a class="btn ghost" href={POOL.explorer} target="_blank" rel="noreferrer">View on explorer ↗</a>
+                        </div>
+                        <div class="hero-meta">
+                            <span>Pledge {fmt(POOL.pledgeAda)} ADA</span>
+                            <span>Margin {POOL.marginPct}%</span>
+                            <span>Cost {POOL.costAda} ADA</span>
+                            <span>Epoch {POOL.epoch}</span>
+                        </div>
+                    </div>
+
+                    <aside class="term" aria-label="Gerolamo producer status">
+                        <div class="term-bar">
+                            <span class="dot" /> <span class="dot" /> <span class="dot" />
+                            <b>gerolamo · mainnet</b>
+                        </div>
+                        <pre>
+{`$ bun src/index.ts start-gerolamo \\
+    --network mainnet --config config-producer.json
+
+role        producer · dry-run
+network     mainnet · magic 764824073
+validation  body strict · scripts strict
+            phase-2 enforce
+tip         slot 204,959,571 · epoch 672
+kes         13 / 62 · opcert 28`}
+                        </pre>
+                        <div class="term-foot">as of {POOL.asOf} · cutover pending</div>
+                    </aside>
+                </section>
+
+                <div class="marquee" aria-hidden="true">
+                    <div class="track">
+                        <For each={[0, 1]}>{(i) => (
+                            <span>
+                                Ouroboros Praos · Mithril bootstrap · Byron → Conway · TypeScript · Full validation ·
+                                Open source · Node diversity · Harmonic Labs · 
+                            </span>
+                        )}</For>
+                    </div>
+                </div>
+
+                <section class="stats">
+                    <For each={STATS}>{(s) => (
+                        <div class="stat">
+                            <div class="k">{s.k}</div>
+                            <div class="v">{s.v}</div>
+                            <div class="s">{s.s}</div>
+                        </div>
+                    )}</For>
+                </section>
+
+                <section id="pool" class="section">
+                    <h2>Why delegate to <span class="grad">BKN</span></h2>
+                    <div class="cards">
+                        <For each={WHY}>{(w) => (
+                            <article class="card" onMouseMove={spotlight}>
+                                <div class="icon">{w.icon}</div>
+                                <h3>{w.t}</h3>
+                                <p>{w.d}</p>
+                            </article>
+                        )}</For>
+                    </div>
+                </section>
+
+                <section id="gerolamo" class="section gerolamo">
+                    <div class="gero-copy">
+                        <div class="badge"><i /> The differentiator</div>
+                        <h2>What is <span class="grad">Gerolamo</span>?</h2>
+                        <p>
+                            Gerolamo is Harmonic Labs' Cardano node, implemented in TypeScript instead of Haskell.
+                            It speaks the same Ouroboros mini-protocols, applies the same ledger rules and validates
+                            every block from Byron to Conway — on an entirely different codebase.
+                        </p>
+                        <ul>
+                            <li>Full consensus node: ChainSync, BlockFetch, TxSubmission, header and body validation.</li>
+                            <li>Mithril snapshot bootstrap, with the certificate chain and file digests verified.</li>
+                            <li>Block producer with VRF/KES/opcert handling, dry-run and shadow modes.</li>
+                            <li>HTTP API for blocks and UTxOs, plus a Blockfrost-compatible surface.</li>
+                            <li>Mainnet producer currently in dry-run; BKN is its first production home.</li>
+                        </ul>
+                        <div class="cta">
+                            <a class="btn" href={POOL.gerolamo} target="_blank" rel="noreferrer">Gerolamo on GitHub ↗</a>
+                            <a class="btn ghost" href={POOL.harmonic} target="_blank" rel="noreferrer">Harmonic Labs ↗</a>
+                        </div>
+                    </div>
+                    <div class="gero-panel">
+                        <div class="row"><span>node</span><b>Gerolamo · TypeScript</b></div>
+                        <div class="row"><span>role</span><b>block producer</b></div>
+                        <div class="row"><span>state</span><b class="warn">dry-run · cutover pending</b></div>
+                        <div class="row"><span>chain</span><b>Cardano mainnet</b></div>
+                        <div class="row"><span>validation</span><b>strict · phase-2 enforce</b></div>
+                        <div class="row"><span>pool</span><b>BKN · BAKON</b></div>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h2>Pool <span class="grad">facts</span></h2>
+                    <div class="facts">
+                        <div class="fact"><span>Ticker</span><b>{POOL.ticker}</b></div>
+                        <div class="fact"><span>Name</span><b>{POOL.name}</b></div>
+                        <div class="fact"><span>Pledge</span><b>{fmt(POOL.pledgeAda)} ADA</b></div>
+                        <div class="fact"><span>Margin</span><b>{POOL.marginPct}%</b></div>
+                        <div class="fact"><span>Fixed cost</span><b>{POOL.costAda} ADA</b></div>
+                        <div class="fact"><span>Live stake · epoch {POOL.epoch}</span><b>{fmt(POOL.liveStakeAda)} ADA</b></div>
+                        <div class="fact wide"><span>Pool id</span><b class="mono">{POOL.id}</b>
+                            <button class="copy" onClick={copyId}>{copied() ? "Copied ✓" : "Copy"}</button>
+                        </div>
+                        <div class="fact"><span>Homepage</span><b>{POOL.homepage.replace("https://", "")}</b></div>
+                        <div class="fact"><span>Metadata</span><b>{POOL.metadata.replace("https://", "")}</b></div>
+                    </div>
+                    <p class="muted small">Frozen from mainnet on {POOL.asOf}. Live values move every epoch — the explorer has the current ones.</p>
+                </section>
+
+                <section id="delegate" class="section">
+                    <h2>Delegate in <span class="grad">three steps</span></h2>
+                    <div class="steps">
+                        <For each={STEPS}>{(s) => (
+                            <article class="step" onMouseMove={spotlight}>
+                                <div class="n">{s.n}</div>
+                                <h3>{s.t}</h3>
+                                <p>{s.d}</p>
+                            </article>
+                        )}</For>
+                    </div>
+                    <div class="delegate-box">
+                        <div>
+                            <b>Verify before you delegate.</b>
+                            <p>The pool id must start with <code>ccd49f72</code> — tickers can be imitated.</p>
+                        </div>
+                        <code class="mono">{POOL.idBech32}</code>
+                    </div>
+                </section>
+            </main>
+
+            <footer>
+                <div class="brand">
+                    <img src="/logo.png" alt="" width="30" height="30" />
+                    <span>BAKON</span>
+                </div>
+                <p>Operated by enthusiasts and builders who believe in decentralisation.</p>
+                <div class="foot-links">
+                    <a href={POOL.gerolamo} target="_blank" rel="noreferrer">Gerolamo</a>
+                    <a href={POOL.harmonic} target="_blank" rel="noreferrer">Harmonic Labs</a>
+                    <a href={POOL.homepage}>bakon.dev</a>
+                    <a href={POOL.metadata} target="_blank" rel="noreferrer">pool metadata</a>
+                </div>
+                <div class="tiny">© {new Date().getFullYear()} BAKON · BKN · Cardano mainnet</div>
+            </footer>
+        </div>
+    );
+}

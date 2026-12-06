@@ -1,0 +1,30 @@
+/**
+ * On-chain facts, frozen from mainnet at build time.
+ * Refresh with:
+ *   cardano-cli query pool-params  --stake-pool-id ccd49f72…   (pledge, cost, margin)
+ *   cardano-cli query stake-snapshot --stake-pool-id ccd49f72… (live stake)
+ *   curl https://pool.bakon.dev/poolmeta.json                  (ticker, name, description)
+ */
+export const POOL = {
+    ticker: "BKN",
+    name: "BAKON",
+    id: "ccd49f727e6447225c16ca0fe6abd3642d4e8e736768b11a275bfe16",
+    idBech32: "pool1en2f7un7v3rjyhqkeg87d27nvsk5arnnva5tzx38t0lpv7hercz",
+    homepage: "https://bakon.dev",
+    metadata: "https://pool.bakon.dev/poolmeta.json",
+    /** 2% margin, 11,000 ADA pledge, 170 ADA fixed cost — pool registration. */
+    marginPct: 2,
+    pledgeAda: 11_000,
+    costAda: 170,
+    /** stake-snapshot stakeGo at epoch 672 (lovelace 837,981,664,915). */
+    liveStakeAda: 837_982,
+    /** stake-snapshot stakeSet at epoch 672 — the snapshot used for this epoch's leader checks. */
+    activeStakeAda: 595_100,
+    epoch: 672,
+    asOf: "6 Dec 2026",
+    explorer: "https://cardanoscan.io/pool/pool1en2f7un7v3rjyhqkeg87d27nvsk5arnnva5tzx38t0lpv7hercz",
+    gerolamo: "https://github.com/HarmonicLabs/gerolamo",
+    harmonic: "https://github.com/HarmonicLabs",
+} as const;
+
+export const fmt = (n: number): string => n.toLocaleString("en-US");
