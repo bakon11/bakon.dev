@@ -127,7 +127,7 @@ kes         13 / 62 · opcert 28`}
                         <For each={[0, 1]}>{(i) => (
                             <span>
                                 Ouroboros Praos · Mithril bootstrap · Byron → Conway · TypeScript · Full validation ·
-                                Open source · Node diversity · Harmonic Labs · 
+                                Open source · Node diversity · Harmonic Labs ·{" "}
                             </span>
                         )}</For>
                     </div>
