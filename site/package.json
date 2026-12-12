@@ -8,6 +8,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@harmoniclabs/buildooor": "^0.3.0",
+    "@harmoniclabs/cardano-wallet-solid": "file:/media/bakon/data/Dev/HarmonicLabs/cardano-wallet-solid",
     "solid-js": "^1.9.3"
   },
   "devDependencies": {

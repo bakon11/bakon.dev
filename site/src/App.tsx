@@ -1,6 +1,7 @@
 import { For, createSignal } from "solid-js";
 import { POOL, fmt } from "./data/pool";
 import { Constellation } from "./components/Constellation";
+import { DelegatePanel } from "./components/DelegatePanel";
 
 const NAV = [
     { href: "#pool", label: "Pool" },
@@ -223,6 +224,7 @@ kes         13 / 62 · opcert 28`}
                         </div>
                         <code class="mono">{POOL.idBech32}</code>
                     </div>
+                    <DelegatePanel />
                 </section>
             </main>
 

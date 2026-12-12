@@ -1,0 +1,17 @@
+{
+    "epoch": 673,
+    "asOf": "2026-12-12",
+    "min_fee_a": 44,
+    "min_fee_b": 155381,
+    "coins_per_utxo_size": "4310",
+    "max_tx_size": 16384,
+    "max_tx_ex_mem": 16500000,
+    "max_tx_ex_steps": 10000000000,
+    "max_collateral_inputs": 3,
+    "collateral_percent": 150,
+    "min_fee_ref_script_cost_per_byte": 15,
+    "key_deposit": "2000000",
+    "drep_deposit": "500000000",
+    "price_mem": 0.0577,
+    "price_step": 0.0000721
+}

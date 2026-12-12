@@ -10,7 +10,19 @@ and the Gerolamo block producer. Edge nginx (`192.168.1.212`) proxies `bakon.dev
 |---|---|
 | `site/` | **The live site.** SolidJS + Vite, `solid-js` is the only runtime dep. |
 | `site/src/data/pool.ts` | On-chain facts frozen from mainnet (pool id, pledge, margin, cost, stake at epoch). Refresh instructions are in the file header. |
+| `site/src/delegate/` | One-click CIP-30 delegation (below). |
 | `src/` `public/` `package.json` `tsconfig.json` `jest.config.js` `.circleci/` | Legacy 2021 CRA app (React 16 + MUI 4). **Not deployed**, kept for history. |
+
+## Delegation (CIP-30)
+
+The `#delegate` section has a one-click button: `components/DelegatePanel.tsx` connects a CIP-30 wallet via
+`@harmoniclabs/cardano-wallet-solid`; `delegate/delegation.ts` builds the stake-registration + BKN-delegation
+certs with `@harmoniclabs/buildooor`, then the wallet signs (`signWithCip30Wallet`) and submits.
+
+- The builder is a lazy chunk (~1.4 MB) — it loads only when the user presses Delegate; the landing page stays ~22 KB + connector.
+- `delegate/protocolParams.json` holds the fee/deposit params frozen from mainnet (the browser cannot call Koios — no CORS headers). Refresh with `bun scripts/fetch-params.ts` when governance changes them.
+- Self-check: `bun src/delegate/selftest.ts` — builds with a fake wallet, asserts 2 certs, the BKN pool hash, value balance, and fee ≥ signed-tx minimum.
+- `@harmoniclabs/cardano-wallet-solid` is installed from the local checkout (`file:`) because npm returns E404 — it has never been published.
 
 ## Build
 
