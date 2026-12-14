@@ -1,5 +1,6 @@
-import { For, createSignal } from "solid-js";
+import { For, Show, createSignal } from "solid-js";
 import { POOL, fmt } from "./data/pool";
+import { wallet } from "@harmoniclabs/cardano-wallet-solid";
 import { Constellation } from "./components/Constellation";
 import { DelegatePanel } from "./components/DelegatePanel";
 
@@ -73,7 +74,9 @@ export function App() {
                 <nav>
                     <For each={NAV}>{(n) => <a href={n.href}>{n.label}</a>}</For>
                 </nav>
-                <a class="btn btn-sm" href="#delegate">Delegate</a>
+                <Show when={ wallet.isConnected } fallback={ <a class="btn btn-sm" href="#delegate">Connect wallet</a> }>
+                    <a class="btn btn-sm" href="#delegate">Delegate</a>
+                </Show>
             </header>
 
             <main id="top">
