@@ -7,6 +7,7 @@ import {
     CertStakeDelegation, CertStakeRegistration,
     Credential, TxBuilder, TxOut, TxOutRef, UTxO,
     toHex, fromHex,
+    type CborObj,
 } from "@harmoniclabs/buildooor";
 import type { WalletApi } from "@harmoniclabs/cardano-wallet-solid";
 import { POOL } from "../data/pool";
@@ -15,14 +16,32 @@ import { protocolParams } from "./protocolParams";
 /** Fee headroom on top of the 2 ADA stake-key deposit: a small tx's real fee is ~0.17 ADA. */
 const FEE_HEADROOM = 500_000n;
 
-/** CIP-30 utxo = hex CBOR array [ txHash: bytes, outputIndex: uint, txOut: map ]. */
+/**
+ * CIP-30 utxo = hex CBOR, accepted in both encodings seen in the wild:
+ * flattened [ txHash: bytes32, outputIndex: uint, txOut ] and the CIP-30 CDDL
+ * nested form [ [ txHash: bytes32, outputIndex: uint ], txOut ] (Eternl and other CSL wallets).
+ */
 function utxoFromCip30( hex: string ): UTxO {
     const arr = Cbor.parse( hex );
-    if( !( arr instanceof CborArray ) || arr.array.length !== 3 )
+    if( !( arr instanceof CborArray ) )
         throw new Error( "unexpected CIP-30 utxo shape" );
-    const [ hash, index, out ] = arr.array;
-    if( !( hash instanceof CborBytes ) || !( index instanceof CborUInt ) )
+
+    let hash: CborBytes | undefined;
+    let index: CborUInt | undefined;
+    let out: CborObj | undefined;
+    if( arr.array.length === 3 ) {
+        const [ h, i, o ] = arr.array;
+        if( h instanceof CborBytes && i instanceof CborUInt ) { hash = h; index = i; out = o; }
+    } else if( arr.array.length === 2 ) {
+        const [ input, o ] = arr.array;
+        if( input instanceof CborArray && input.array.length === 2 ) {
+            const [ h, i ] = input.array;
+            if( h instanceof CborBytes && i instanceof CborUInt ) { hash = h; index = i; out = o; }
+        }
+    }
+    if( hash === undefined || index === undefined || out === undefined )
         throw new Error( "unexpected CIP-30 utxo shape" );
+
     return new UTxO({
         utxoRef: new TxOutRef({ id: toHex( hash.bytes ), index: Number( index.num ) }),
         resolved: TxOut.fromCborObj( out ),

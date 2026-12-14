@@ -6,7 +6,7 @@ import { connect, disconnect, initWallet, refetchBalance, wallet, type WalletNam
  * without the SUID/MUI dependency: detected wallets when disconnected, wallet details when connected.
  */
 const ada = ( lovelace: number | null ) =>
-    lovelace === null ? "—" : ( lovelace / 1_000_000 ).toLocaleString( "en-US", {
+    lovelace === null ? "…" : ( lovelace / 1_000_000 ).toLocaleString( "en-US", {
         minimumFractionDigits: 2, maximumFractionDigits: 2,
     });
 
@@ -69,7 +69,7 @@ export function WalletConnect() {
                                 <div class="wallet-pop-label">Detected wallets</div>
                                 <Show
                                     when={ wallet.detectedWallets.length > 0 }
-                                    fallback={ <p class="wallet-pop-empty">No CIP-30 wallet detected — install Lace, Eternl or Typhon.</p> }
+                                    fallback={ <p class="wallet-pop-empty">No CIP-30 wallet detected. Install Lace, Eternl or Typhon.</p> }
                                 >
                                     <For each={ wallet.detectedWallets }>
                                         { w => (

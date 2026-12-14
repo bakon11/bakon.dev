@@ -21,7 +21,7 @@ export function DelegatePanel() {
         setStatus( "" );
         try {
             await connect( name );
-            setStatus( "Wallet connected — press Delegate to BKN." );
+            setStatus( "Wallet connected. Press Delegate to BKN." );
         } catch ( e: any ) {
             setStatus( e?.message ?? String( e ) );
         } finally {
@@ -59,7 +59,7 @@ export function DelegatePanel() {
                     fallback={
                         <Show
                             when={ wallet.detectedWallets.length > 0 }
-                            fallback={ <span class="muted small">No CIP-30 wallet detected — install Lace, Eternl or Typhon.</span> }
+                            fallback={ <span class="muted small">No CIP-30 wallet detected. Install Lace, Eternl or Typhon.</span> }
                         >
                             <select
                                 class="wallet-select"

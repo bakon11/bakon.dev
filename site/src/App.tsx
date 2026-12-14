@@ -1,4 +1,4 @@
-import { For, Show, createSignal } from "solid-js";
+import { For, Show, createSignal, onCleanup, onMount } from "solid-js";
 import { POOL, fmt } from "./data/pool";
 import { wallet } from "@harmoniclabs/cardano-wallet-solid";
 import { Constellation } from "./components/Constellation";
@@ -21,7 +21,7 @@ const WHY = [
     {
         icon: "◈",
         t: "An independent block producer",
-        d: "BKN is moving its block production to Gerolamo — a Cardano node written from scratch in TypeScript by Harmonic Labs. Same consensus rules, a different implementation.",
+        d: "BKN's block producer is Gerolamo, a Cardano node written from scratch in TypeScript by Harmonic Labs. Same consensus rules, a different implementation.",
     },
     {
         icon: "◎",
@@ -41,13 +41,19 @@ const WHY = [
 ];
 
 const STEPS = [
-    { n: "01", t: "Open your wallet", d: "Lace, Eternl, Typhon, Daedalus — any wallet that supports stake pools." },
+    { n: "01", t: "Open your wallet", d: "Lace, Eternl, Typhon or Daedalus. Any wallet that supports stake pools." },
     { n: "02", t: "Search for BKN", d: "Find the ticker BKN (BAKON). Check the pool id starts with ccd49f72 before you delegate." },
     { n: "03", t: "Delegate", d: "Pick the pool and sign. Your ADA never leaves your wallet; only the delegation certificate moves." },
 ];
 
 export function App() {
     const [copied, setCopied] = createSignal(false);
+    const [delegateOpen, setDelegateOpen] = createSignal(false);
+    onMount(() => {
+        const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setDelegateOpen(false); };
+        document.addEventListener("keydown", onKey);
+        onCleanup(() => document.removeEventListener("keydown", onKey));
+    });
     const copyId = async () => {
         try {
             await navigator.clipboard.writeText(POOL.id);
@@ -77,7 +83,7 @@ export function App() {
                 </nav>
                 <WalletConnect />
                 <Show when={ wallet.isConnected }>
-                    <a class="btn btn-sm" href="#delegate">Delegate</a>
+                    <button class="btn btn-sm" onClick={ () => setDelegateOpen( true ) }>Delegate</button>
                 </Show>
             </header>
 
@@ -87,17 +93,16 @@ export function App() {
                     <div class="hero-copy">
                         <div class="badge"><i /> Stake pool · Cardano mainnet · BKN</div>
                         <h1>
-                            Secure Cardano.
+                            Cardano Pool
                             <br />
-                            <span class="grad">Produced by Gerolamo.</span>
+                            <span class="grad">Powered by Gerolamo.</span>
                         </h1>
                         <p class="lede">
                             BAKON is a Cardano stake pool whose block producer is{" "}
-                            <strong>Gerolamo</strong> — Harmonic Labs' independent TypeScript node. Same chain,
-                            a second implementation, one more line of defence for the network.
+                            <strong>Gerolamo</strong>, Harmonic Labs' independent TypeScript node, AOT-compiled with Bun.
                         </p>
                         <div class="cta">
-                            <a class="btn" href="#delegate">Delegate to BKN</a>
+                            <button class="btn" onClick={ () => setDelegateOpen( true ) }>Delegate to BKN</button>
                             <a class="btn ghost" href={POOL.explorer} target="_blank" rel="noreferrer">View on explorer ↗</a>
                         </div>
                         <div class="hero-meta">
@@ -169,7 +174,7 @@ kes         13 / 62 · opcert 28`}
                         <p>
                             Gerolamo is Harmonic Labs' Cardano node, implemented in TypeScript instead of Haskell.
                             It speaks the same Ouroboros mini-protocols, applies the same ledger rules and validates
-                            every block from Byron to Conway — on an entirely different codebase.
+                            every block from Byron to Conway, on an entirely different codebase.
                         </p>
                         <ul>
                             <li>Full consensus node: ChainSync, BlockFetch, TxSubmission, header and body validation.</li>
@@ -208,7 +213,7 @@ kes         13 / 62 · opcert 28`}
                         <div class="fact"><span>Homepage</span><b>{POOL.homepage.replace("https://", "")}</b></div>
                         <div class="fact"><span>Metadata</span><b>{POOL.metadata.replace("https://", "")}</b></div>
                     </div>
-                    <p class="muted small">Frozen from mainnet on {POOL.asOf}. Live values move every epoch — the explorer has the current ones.</p>
+                    <p class="muted small">Frozen from mainnet on {POOL.asOf}. Live values move every epoch. The explorer has the current ones.</p>
                 </section>
 
                 <section id="delegate" class="section">
@@ -225,11 +230,13 @@ kes         13 / 62 · opcert 28`}
                     <div class="delegate-box">
                         <div>
                             <b>Verify before you delegate.</b>
-                            <p>The pool id must start with <code>ccd49f72</code> — tickers can be imitated.</p>
+                            <p>The pool id must start with <code>ccd49f72</code>. Tickers can be imitated.</p>
                         </div>
                         <code class="mono">{POOL.idBech32}</code>
                     </div>
-                    <DelegatePanel />
+                    <div class="cta">
+                        <button class="btn" onClick={ () => setDelegateOpen( true ) }>Delegate to BKN</button>
+                    </div>
                 </section>
             </main>
 
@@ -247,6 +254,15 @@ kes         13 / 62 · opcert 28`}
                 </div>
                 <div class="tiny">© {new Date().getFullYear()} BAKON · BKN · Cardano mainnet</div>
             </footer>
+
+            <Show when={ delegateOpen() }>
+                <div class="modal-backdrop" onClick={ () => setDelegateOpen( false ) }>
+                    <div class="modal" role="dialog" aria-modal="true" aria-label="Delegate to BKN" onClick={ e => e.stopPropagation() }>
+                        <button class="modal-close" aria-label="Close" onClick={ () => setDelegateOpen( false ) }>×</button>
+                        <DelegatePanel />
+                    </div>
+                </div>
+            </Show>
         </div>
     );
 }

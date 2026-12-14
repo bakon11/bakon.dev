@@ -22,17 +22,23 @@ const KEY28 = new Uint8Array( 28 ).fill( 9 );
 
 const address = Address.mainnet( Credential.keyHash( KEY28 ) );
 
-function fakeUtxo( lovelace: bigint, index: number ): { utxo: UTxO, hex: string } {
+function fakeUtxo( lovelace: bigint, index: number, nested = false ): { utxo: UTxO, hex: string } {
     const resolved = new TxOut({ address, value: Value.lovelaces( lovelace ) });
     const utxo = new UTxO({
         utxoRef: new TxOutRef({ id: toHex( HASH32 ), index }),
         resolved,
     });
-    const cip30 = new CborArray([
-        new CborBytes( HASH32 ),
-        new CborUInt( index ),
-        resolved.toCborObj(),
-    ]);
+    // both CIP-30 encodings: flattened [hash, ix, txOut] and CDDL [ [hash, ix], txOut ]
+    const cip30 = nested
+        ? new CborArray([
+            new CborArray([ new CborBytes( HASH32 ), new CborUInt( index ) ]),
+            resolved.toCborObj(),
+        ])
+        : new CborArray([
+            new CborBytes( HASH32 ),
+            new CborUInt( index ),
+            resolved.toCborObj(),
+        ]);
     return { utxo, hex: toHex( Cbor.encode( cip30 ) ) };
 }
 
@@ -49,7 +55,7 @@ const fakeWitnessSet = ( txCbor: string ): string => {
 };
 
 async function main(): Promise<void> {
-    const utxos = [ fakeUtxo( 1_500_000n, 0 ), fakeUtxo( 5_000_000n, 1 ) ];
+    const utxos = [ fakeUtxo( 1_500_000n, 0 ), fakeUtxo( 5_000_000n, 1, true ) ];
     const rewardHex = toHex( Cbor.encode( new CborBytes( new Uint8Array([ 0xe1, ...KEY28 ]) ) ) );
     let submitted: string | undefined;
 
