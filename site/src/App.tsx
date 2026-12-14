@@ -92,7 +92,7 @@ export function App() {
                             <span class="grad">Produced by Gerolamo.</span>
                         </h1>
                         <p class="lede">
-                            BAKON is a Cardano stake pool whose block producer is migrating to{" "}
+                            BAKON is a Cardano stake pool whose block producer is{" "}
                             <strong>Gerolamo</strong> — Harmonic Labs' independent TypeScript node. Same chain,
                             a second implementation, one more line of defence for the network.
                         </p>
