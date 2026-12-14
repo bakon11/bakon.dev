@@ -1,6 +1,7 @@
-import { For, Show, createSignal, onCleanup, onMount } from "solid-js";
+import { For, Show, createMemo, createSignal, onCleanup, onMount } from "solid-js";
 import { POOL, fmt } from "./data/pool";
 import { wallet } from "@harmoniclabs/cardano-wallet-solid";
+import { BAKON_API, fetchBakonFacts } from "./chain/bakonChain";
 import { Constellation } from "./components/Constellation";
 import { DelegatePanel } from "./components/DelegatePanel";
 import { WalletConnect } from "./components/WalletConnect";
@@ -10,12 +11,7 @@ const NAV = [
     { href: "#gerolamo", label: "Gerolamo" },
 ];
 
-const STATS = [
-    { k: "Live stake", v: `${fmt(POOL.liveStakeAda)} ADA`, s: "go snapshot" },
-    { k: "Active stake", v: `${fmt(POOL.activeStakeAda)} ADA`, s: "leader snapshot" },
-    { k: "Pledge", v: `${fmt(POOL.pledgeAda)} ADA`, s: "operator owned" },
-    { k: "Margin", v: `${POOL.marginPct}%`, s: "fixed cost " + POOL.costAda + " ADA" },
-];
+type PoolFacts = { -readonly [ K in keyof typeof POOL ]: typeof POOL[ K ] extends number ? number : typeof POOL[ K ] };
 
 const WHY = [
     {
@@ -49,10 +45,24 @@ const STEPS = [
 export function App() {
     const [copied, setCopied] = createSignal(false);
     const [delegateOpen, setDelegateOpen] = createSignal(false);
+    const [pool, setPool] = createSignal<PoolFacts>({ ...POOL });
+    const [liveNote, setLiveNote] = createSignal("Loading live pool data from Blockfrost…");
+    const stats = createMemo(() => [
+        { k: "Live stake", v: `${fmt(pool().liveStakeAda)} ADA`, s: "blockfrost · live" },
+        { k: "Active stake", v: `${fmt(pool().activeStakeAda)} ADA`, s: "leader snapshot (frozen)" },
+        { k: "Pledge", v: `${fmt(pool().pledgeAda)} ADA`, s: "declared" },
+        { k: "Margin", v: `${pool().marginPct}%`, s: "fixed cost " + pool().costAda + " ADA" },
+    ]);
     onMount(() => {
         const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setDelegateOpen(false); };
         document.addEventListener("keydown", onKey);
         onCleanup(() => document.removeEventListener("keydown", onKey));
+        void fetchBakonFacts()
+            .then(live => {
+                setPool(prev => ({ ...prev, ...live } as PoolFacts));
+                setLiveNote(`Live from ${BAKON_API.replace("https://", "")} · epoch ${live.epoch}. The explorer has the full history.`);
+            })
+            .catch(() => setLiveNote(`Blockfrost unreachable. Showing the frozen snapshot from ${POOL.asOf}.`));
     });
     const copyId = async () => {
         try {
@@ -106,10 +116,10 @@ export function App() {
                             <a class="btn ghost" href={POOL.explorer} target="_blank" rel="noreferrer">View on explorer ↗</a>
                         </div>
                         <div class="hero-meta">
-                            <span>Pledge {fmt(POOL.pledgeAda)} ADA</span>
-                            <span>Margin {POOL.marginPct}%</span>
-                            <span>Cost {POOL.costAda} ADA</span>
-                            <span>Epoch {POOL.epoch}</span>
+                            <span>Pledge {fmt(pool().pledgeAda)} ADA</span>
+                            <span>Margin {pool().marginPct}%</span>
+                            <span>Cost {pool().costAda} ADA</span>
+                            <span>Epoch {pool().epoch}</span>
                         </div>
                     </div>
 
@@ -145,7 +155,7 @@ kes         13 / 62 · opcert 28`}
                 </div>
 
                 <section class="stats">
-                    <For each={STATS}>{(s) => (
+                    <For each={stats()}>{(s) => (
                         <div class="stat">
                             <div class="k">{s.k}</div>
                             <div class="v">{s.v}</div>
@@ -203,17 +213,17 @@ kes         13 / 62 · opcert 28`}
                     <div class="facts">
                         <div class="fact"><span>Ticker</span><b>{POOL.ticker}</b></div>
                         <div class="fact"><span>Name</span><b>{POOL.name}</b></div>
-                        <div class="fact"><span>Pledge</span><b>{fmt(POOL.pledgeAda)} ADA</b></div>
-                        <div class="fact"><span>Margin</span><b>{POOL.marginPct}%</b></div>
-                        <div class="fact"><span>Fixed cost</span><b>{POOL.costAda} ADA</b></div>
-                        <div class="fact"><span>Live stake · epoch {POOL.epoch}</span><b>{fmt(POOL.liveStakeAda)} ADA</b></div>
+                        <div class="fact"><span>Pledge</span><b>{fmt(pool().pledgeAda)} ADA</b></div>
+                        <div class="fact"><span>Margin</span><b>{pool().marginPct}%</b></div>
+                        <div class="fact"><span>Fixed cost</span><b>{pool().costAda} ADA</b></div>
+                        <div class="fact"><span>Live stake · epoch {pool().epoch}</span><b>{fmt(pool().liveStakeAda)} ADA</b></div>
                         <div class="fact wide"><span>Pool id</span><b class="mono">{POOL.id}</b>
                             <button class="copy" onClick={copyId}>{copied() ? "Copied ✓" : "Copy"}</button>
                         </div>
                         <div class="fact"><span>Homepage</span><b>{POOL.homepage.replace("https://", "")}</b></div>
                         <div class="fact"><span>Metadata</span><b>{POOL.metadata.replace("https://", "")}</b></div>
                     </div>
-                    <p class="muted small">Frozen from mainnet on {POOL.asOf}. Live values move every epoch. The explorer has the current ones.</p>
+                    <p class="muted small">{liveNote()}</p>
                 </section>
 
                 <section id="delegate" class="section">

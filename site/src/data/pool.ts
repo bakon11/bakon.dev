@@ -1,5 +1,7 @@
 /**
- * On-chain facts, frozen from mainnet at build time.
+ * Offline fallback pool facts, frozen from mainnet at build time.
+ * The site fetches live values from blockfrost-mainnet.onchainapps.io (src/chain/bakonChain.ts)
+ * and only falls back to these constants when that backend is unreachable.
  * Refresh with:
  *   cardano-cli query pool-params  --stake-pool-id ccd49f72…   (pledge, cost, margin)
  *   cardano-cli query stake-snapshot --stake-pool-id ccd49f72… (live stake)

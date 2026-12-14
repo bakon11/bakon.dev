@@ -9,7 +9,8 @@ and the Gerolamo block producer. Edge nginx (`192.168.1.212`) proxies `bakon.dev
 | Path | What |
 |---|---|
 | `site/` | **The live site.** SolidJS + Vite, `solid-js` is the only runtime dep. |
-| `site/src/data/pool.ts` | On-chain facts frozen from mainnet (pool id, pledge, margin, cost, stake at epoch). Refresh instructions are in the file header. |
+| `site/src/data/pool.ts` | Offline fallback pool facts (frozen snapshot). The site fetches live values from self-hosted Blockfrost; see below. |
+| `site/src/chain/bakonChain.ts` | Live pool data from `blockfrost-mainnet.onchainapps.io` (`/pools/{id}/updates` + `/txs/{tx}/pool_updates` for pledge/margin/cost, `/pools/{id}/delegators` for stake, `/epochs/latest` for epoch). Falls back to `pool.ts` when unreachable. |
 | `site/src/delegate/` | One-click CIP-30 delegation (below). |
 | `src/` `public/` `package.json` `tsconfig.json` `jest.config.js` `.circleci/` | Legacy 2021 CRA app (React 16 + MUI 4). **Not deployed**, kept for history. |
 
