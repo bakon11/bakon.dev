@@ -3,6 +3,7 @@ import { POOL, fmt } from "./data/pool";
 import { wallet } from "@harmoniclabs/cardano-wallet-solid";
 import { Constellation } from "./components/Constellation";
 import { DelegatePanel } from "./components/DelegatePanel";
+import { WalletConnect } from "./components/WalletConnect";
 
 const NAV = [
     { href: "#pool", label: "Pool" },
@@ -74,7 +75,8 @@ export function App() {
                 <nav>
                     <For each={NAV}>{(n) => <a href={n.href}>{n.label}</a>}</For>
                 </nav>
-                <Show when={ wallet.isConnected } fallback={ <a class="btn btn-sm" href="#delegate">Connect wallet</a> }>
+                <WalletConnect />
+                <Show when={ wallet.isConnected }>
                     <a class="btn btn-sm" href="#delegate">Delegate</a>
                 </Show>
             </header>

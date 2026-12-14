@@ -1,5 +1,5 @@
-import { createEffect, createSignal, For, onMount, Show } from "solid-js";
-import { connect, initWallet, wallet } from "@harmoniclabs/cardano-wallet-solid";
+import { createEffect, createSignal, For, Show } from "solid-js";
+import { connect, wallet } from "@harmoniclabs/cardano-wallet-solid";
 import { POOL } from "../data/pool";
 
 /**
@@ -10,8 +10,6 @@ export function DelegatePanel() {
     const [ busy, setBusy ] = createSignal( false );
     const [ status, setStatus ] = createSignal( "" );
     const [ selected, setSelected ] = createSignal( "" );
-
-    onMount( initWallet );
 
     createEffect( () => {
         if( selected() || wallet.detectedWallets.length === 0 ) return;

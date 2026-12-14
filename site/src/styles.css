@@ -359,6 +359,52 @@ h3 { margin: 10px 0 6px; font-size: 17px; letter-spacing: -0.01em; }
 }
 .wallet-select:disabled { opacity: 0.6; cursor: default; }
 .wallet-select option { background: #0e1209; color: var(--text); }
+.wallet-menu { position: relative; }
+.wallet-pop {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 10px);
+    width: 264px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(14, 17, 9, 0.97);
+    box-shadow: 0 22px 55px -26px rgba(0, 0, 0, 0.8);
+    z-index: 60;
+}
+.wallet-pop-label {
+    padding: 8px 10px 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.wallet-pop-empty { margin: 4px 10px 8px; font-size: 12.5px; color: var(--muted); }
+.wallet-pop-head {
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 8px 10px 6px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+}
+.wallet-pop-head b { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.wallet-pop-head .mono { word-break: break-all; color: #d9dfc4; }
+.wallet-pop-head strong { font-size: 15px; }
+.wallet-pop-status { margin: 2px 10px 6px; font-size: 12px; color: var(--muted); }
+.wallet-item {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; padding: 9px 10px;
+    border: 0; border-radius: 10px;
+    background: transparent; color: var(--text);
+    font-size: 13.5px; font-weight: 600; text-align: left; cursor: pointer;
+}
+.wallet-item:hover { background: rgba(130, 149, 80, 0.14); }
+.wallet-item:disabled { opacity: 0.55; cursor: default; }
+.wallet-item img { width: 18px; height: 18px; border-radius: 4px; }
+.wallet-dot { width: 18px; height: 18px; border-radius: 4px; background: rgba(130, 149, 80, 0.35); }
 .delegate-status { font-size: 12.5px; color: var(--muted); max-width: 340px; }
 .delegate-status.ok { color: var(--cyan); }
 
