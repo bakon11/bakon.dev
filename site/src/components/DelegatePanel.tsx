@@ -1,4 +1,4 @@
-import { createSignal, For, onMount, Show } from "solid-js";
+import { createEffect, createSignal, For, onMount, Show } from "solid-js";
 import { connect, initWallet, wallet } from "@harmoniclabs/cardano-wallet-solid";
 import { POOL } from "../data/pool";
 
@@ -9,8 +9,14 @@ import { POOL } from "../data/pool";
 export function DelegatePanel() {
     const [ busy, setBusy ] = createSignal( false );
     const [ status, setStatus ] = createSignal( "" );
+    const [ selected, setSelected ] = createSignal( "" );
 
     onMount( initWallet );
+
+    createEffect( () => {
+        if( selected() || wallet.detectedWallets.length === 0 ) return;
+        setSelected( wallet.detectedWallets[0].name );
+    });
 
     const link = async ( name: string ) => {
         setBusy( true );
@@ -57,13 +63,20 @@ export function DelegatePanel() {
                             when={ wallet.detectedWallets.length > 0 }
                             fallback={ <span class="muted small">No CIP-30 wallet detected — install Lace, Eternl or Typhon.</span> }
                         >
-                            <For each={ wallet.detectedWallets }>
-                                { w => (
-                                    <button class="btn btn-sm" disabled={ busy() } onClick={ () => link( w.name ) }>
-                                        Connect { w.displayName }
-                                    </button>
-                                ) }
-                            </For>
+                            <select
+                                class="wallet-select"
+                                aria-label="Select a CIP-30 wallet"
+                                disabled={ busy() }
+                                value={ selected() }
+                                onChange={ e => setSelected( e.currentTarget.value ) }
+                            >
+                                <For each={ wallet.detectedWallets }>
+                                    { w => <option value={ w.name }>{ w.displayName }</option> }
+                                </For>
+                            </select>
+                            <button class="btn btn-sm" disabled={ busy() || !selected() } onClick={ () => link( selected() ) }>
+                                { busy() ? "Connecting…" : "Connect wallet" }
+                            </button>
                         </Show>
                     }
                 >
