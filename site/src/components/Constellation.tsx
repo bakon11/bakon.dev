@@ -36,7 +36,7 @@ export function Constellation() {
                     const dx = (a.x - b.x) * w, dy = (a.y - b.y) * h;
                     const d = Math.hypot(dx, dy);
                     if (d < link) {
-                        ctx.strokeStyle = `rgba(70,120,255,${(1 - d / link) * 0.22})`;
+                        ctx.strokeStyle = `rgba(130,149,80,${(1 - d / link) * 0.28})`;
                         ctx.lineWidth = dpr;
                         ctx.beginPath();
                         ctx.moveTo(a.x * w, a.y * h);
@@ -46,7 +46,7 @@ export function Constellation() {
                 }
             }
             for (const p of pts) {
-                ctx.fillStyle = "rgba(130,170,255,.55)";
+                ctx.fillStyle = "rgba(236,201,143,.55)";
                 ctx.beginPath();
                 ctx.arc(p.x * w, p.y * h, 1.6 * dpr, 0, Math.PI * 2);
                 ctx.fill();
