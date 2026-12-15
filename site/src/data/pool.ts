@@ -18,12 +18,12 @@ export const POOL = {
     marginPct: 2,
     pledgeAda: 11_000,
     costAda: 170,
-    /** stake-snapshot stakeGo at epoch 672 (lovelace 837,981,664,915). */
-    liveStakeAda: 837_982,
-    /** stake-snapshot stakeSet at epoch 672 — the snapshot used for this epoch's leader checks. */
-    activeStakeAda: 595_100,
-    epoch: 672,
-    asOf: "6 Dec 2026",
+    /** stake-snapshot stakeGo at epoch 673 (lovelace 533,381,410,883). */
+    liveStakeAda: 533_381,
+    /** stake-snapshot stakeSet at epoch 673 — the snapshot used for this epoch's leader checks. */
+    activeStakeAda: 688_768,
+    epoch: 673,
+    asOf: "15 Dec 2026",
     explorer: "https://cardanoscan.io/pool/pool1en2f7un7v3rjyhqkeg87d27nvsk5arnnva5tzx38t0lpv7hercz",
     gerolamo: "https://github.com/HarmonicLabs/gerolamo",
     harmonic: "https://github.com/HarmonicLabs",
