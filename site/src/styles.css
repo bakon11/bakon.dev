@@ -292,6 +292,7 @@ h3 { margin: 10px 0 6px; font-size: 17px; letter-spacing: -0.01em; }
 .gero-panel span { color: var(--muted); }
 .gero-panel b { font-weight: 600; text-align: right; }
 .gero-panel .warn { color: #e0b25c; }
+.gero-panel .ok { color: #a8bb65; }
 
 /* ── facts ── */
 .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }

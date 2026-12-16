@@ -132,14 +132,14 @@ export function App() {
 {`$ bun src/index.ts start-gerolamo \\
     --network mainnet --config config-producer.json
 
-role        producer · dry-run
+role        producer · live
 network     mainnet · magic 764824073
 validation  body strict · scripts strict
             phase-2 enforce
-tip         slot 204,959,571 · epoch 672
-kes         13 / 62 · opcert 28`}
+tip         slot 205,829,323 · epoch 674
+kes         evolution 19 · period 1587 · opcert 28`}
                         </pre>
-                        <div class="term-foot">as of {POOL.asOf} · cutover pending</div>
+                        <div class="term-foot">as of {POOL.asOf} · live block producer</div>
                     </aside>
                 </section>
 
@@ -191,7 +191,7 @@ kes         13 / 62 · opcert 28`}
                             <li>Mithril snapshot bootstrap, with the certificate chain and file digests verified.</li>
                             <li>Block producer with VRF/KES/opcert handling, dry-run and shadow modes.</li>
                             <li>HTTP API for blocks and UTxOs, plus a Blockfrost-compatible surface.</li>
-                            <li>Mainnet producer currently in dry-run; BKN is its first production home.</li>
+                            <li>Mainnet producer live since 14 Dec 2026; BKN is its first production home.</li>
                         </ul>
                         <div class="cta">
                             <a class="btn" href={POOL.gerolamo} target="_blank" rel="noreferrer">Gerolamo on GitHub ↗</a>
@@ -201,7 +201,7 @@ kes         13 / 62 · opcert 28`}
                     <div class="gero-panel">
                         <div class="row"><span>node</span><b>Gerolamo · TypeScript</b></div>
                         <div class="row"><span>role</span><b>block producer</b></div>
-                        <div class="row"><span>state</span><b class="warn">dry-run · cutover pending</b></div>
+                        <div class="row"><span>state</span><b class="ok">live · cutover done</b></div>
                         <div class="row"><span>chain</span><b>Cardano mainnet</b></div>
                         <div class="row"><span>validation</span><b>strict · phase-2 enforce</b></div>
                         <div class="row"><span>pool</span><b>BKN · BAKON</b></div>
